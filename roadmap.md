@@ -1,5 +1,12 @@
 # Cake video updates
 
+## Short loops and checkout verification
+- [ ] Use only the final five seconds of each cake video.
+- [ ] Verify Bento pricing and Slicing / Scooping descriptions in preview.
+- [ ] Test a saved guest order, immediate on-page confirmation, QR section and payment-reference submission.
+- [ ] Verify a real paid receipt end-to-end (blocked by Selcom merchant verification access).
+- [ ] Send confirmation replies and receipts externally (blocked by owned email domain / WhatsApp setup).
+
 ## Dar es Salaam ordering update
 - [x] Rename pricing to Bento and shorten cake descriptions.
 - [x] Update local search details, headings, images and Bakery structured data.

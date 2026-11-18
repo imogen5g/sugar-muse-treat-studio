@@ -177,14 +177,11 @@ function Hero() {
         {/* Videos */}
         <div className="absolute inset-0 lg:left-auto lg:right-[6vw] lg:top-[12vh] lg:bottom-[8vh] lg:w-[min(36vw,520px)] lg:overflow-hidden lg:rounded-t-full lg:shadow-soft">
           {STAGES.map((st, i) => (
-            <video
+            <CakeVideo
               key={st.label}
               src={st.video}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload={i === 0 ? "auto" : "metadata"}
+              name={st.label}
+              active={i === stage}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
                 i === stage ? "opacity-100" : "opacity-0"
               }`}
@@ -436,7 +433,7 @@ function Chill() {
       <div className="mx-auto grid max-w-[1320px] items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
         <div className="reveal relative mx-auto w-full max-w-md">
           <div className="aspect-[9/14] overflow-hidden rounded-t-full shadow-soft">
-            <video src={tiramisu.url} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover" />
+            <CakeVideo src={tiramisu.url} name="Tiramisu" />
           </div>
           <div className="absolute -left-2 bottom-10 rotate-[-6deg] rounded-full bg-primary px-6 py-3 font-script text-3xl text-primary-foreground shadow-cherry">
             chill pill

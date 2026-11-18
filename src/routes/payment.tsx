@@ -48,6 +48,25 @@ function PaymentPage() {
     void getOrder({ data: { id, token: stored } }).then(result => { if (active) setOrder(result); }).catch(() => { if (active) setError("Your order could not be loaded. Please try again."); });
     return () => { active = false; };
   }, [id, getOrder]);
+  useEffect(() => {
+    if (!id || !token || !order || hasVerifiedPayment(order)) return;
+    let active = true;
+    let checking = false;
+    const timer = window.setInterval(async () => {
+      if (document.visibilityState !== "visible" || checking) return;
+      checking = true;
+      try {
+        const result = await getOrder({ data: { id, token } });
+        if (active) {
+          setOrder(result);
+          if (hasVerifiedPayment(result)) setNotice("Payment verified. Your receipt is ready.");
+        }
+      } catch {
+        // Keep the saved order visible; the manual status check can retry.
+      } finally { checking = false; }
+    }, 15000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [id, token, Boolean(order), getOrder, order?.payment_status]);
   const refresh = async () => {
     if (!id || !token) return;
     setBusy(true); setError("");
@@ -79,7 +98,7 @@ function PaymentPage() {
           {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
           {paid && <p className="mt-4 text-sm text-muted-foreground">Your digital receipt is ready below. Email and WhatsApp delivery are not connected yet.</p>}
         </div>
-        <aside><OrderReceipt cake={order.cake} size={SIZES[order.size_index] ?? "Bento"} quantity={order.quantity} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} {...(paid && order.paid_at && order.verified_provider_reference ? { paidAt: order.paid_at, paymentReference: order.verified_provider_reference } : {})} /></aside>
+        <aside aria-live="polite"><OrderReceipt key={paid ? "paid" : "unpaid"} cake={order.cake} size={SIZES[order.size_index] ?? "Bento"} quantity={order.quantity} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} {...(paid && order.paid_at && order.verified_provider_reference ? { paidAt: order.paid_at, paymentReference: order.verified_provider_reference } : {})} /></aside>
       </div>}
     </div>
   </main>;
