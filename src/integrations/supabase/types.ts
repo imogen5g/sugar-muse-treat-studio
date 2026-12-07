@@ -33,6 +33,7 @@ export type Database = {
           verified_provider_reference: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           access_token_hash: string
           cake: string
