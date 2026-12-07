@@ -22,6 +22,7 @@ export type Database = {
           customer_name: string
           email: string
           id: string
+          items: NonNullable<Json>
           message: string
           paid_at: string | null
           payment_status: string
@@ -41,6 +42,7 @@ export type Database = {
           customer_name: string
           email: string
           id: string
+          items?: NonNullable<Json>
           message?: string
           paid_at?: string | null
           payment_status?: string
@@ -59,6 +61,7 @@ export type Database = {
           customer_name?: string
           email?: string
           id?: string
+          items?: NonNullable<Json>
           message?: string
           paid_at?: string | null
           payment_status?: string

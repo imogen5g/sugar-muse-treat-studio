@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, QrCode, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderReceipt } from "@/components/order-receipt";
 import { getCakeOrder, reportCakePayment } from "@/lib/orders.functions";
-import { hasVerifiedPayment, PAYMENT_QR_URL, SELCOM_LIPA_NUMBER } from "@/lib/order-validation";
+import { hasVerifiedPayment, storedOrderItems, PAYMENT_QR_URL, SELCOM_LIPA_NUMBER } from "@/lib/order-validation";
 import { SIZES, tsh } from "@/lib/cake-catalog";
 import vanillaPoster from "@/assets/vanilla.jpg.asset.json";
 
@@ -84,7 +84,7 @@ function PaymentPage() {
       {!id && <Button asChild className="mt-6"><Link to="/order">Choose my cake</Link></Button>}
       {order && <div className="mt-10 grid items-start gap-12 lg:grid-cols-2">
         <div>
-          <section className="border-b pb-8"><h2 className="flex items-center gap-3 font-display text-2xl"><CheckCircle2 className="h-6 w-6 text-primary" />Order received</h2><p className="mt-4">Thank you, {order.customer_name}. Your cake request is saved.</p><p className="mt-3 font-medium">{order.quantity} × {order.cake} · {SIZES[order.size_index]}</p><p className="mt-2">Preferred date: {order.preferred_date}</p><p className="mt-4 font-display text-2xl">Cake total: {tsh(order.total_tsh)}</p><p className="mt-3 text-sm text-muted-foreground">Availability and any delivery charge must be agreed before payment. Pre-orders &amp; local delivery available across Dar es Salaam.</p></section>
+          <section className="border-b pb-8"><h2 className="flex items-center gap-3 font-display text-2xl"><CheckCircle2 className="h-6 w-6 text-primary" />Order received</h2><p className="mt-4">Thank you, {order.customer_name}. Your cake request is saved.</p><ul className="mt-3 space-y-1 font-medium">{storedOrderItems(order).map((item, i) => <li key={i}>{item.quantity} × {item.cake} · {SIZES[item.size]}</li>)}</ul><p className="mt-2">Preferred date: {order.preferred_date}</p><p className="mt-4 font-display text-2xl">Cake total: {tsh(order.total_tsh)}</p><p className="mt-3 text-sm text-muted-foreground">Availability and any delivery charge must be agreed before payment. Pre-orders &amp; local delivery available across Dar es Salaam.</p></section>
           {!paid && <section className="pt-8"><h2 className="font-display text-2xl">Pay with Selcom Lipa Namba</h2>
             <div className="mt-6 flex min-h-64 flex-col items-center justify-center gap-4 rounded-md border border-dashed bg-card p-6 text-center">{PAYMENT_QR_URL ? <img src={PAYMENT_QR_URL} alt="Sugar Muse Selcom Lipa Namba payment QR code" width={240} height={240} className="h-60 w-60 object-contain" /> : <><QrCode className="h-16 w-16 text-muted-foreground" strokeWidth={1} /><p className="font-medium">Payment QR coming soon</p><p className="max-w-xs text-sm text-muted-foreground">Sugar Muse’s payment QR has not been supplied. Do not send payment until the merchant details are available.</p></>}</div>
             {SELCOM_LIPA_NUMBER && <p className="mt-4 font-medium">Lipa Namba: {SELCOM_LIPA_NUMBER}</p>}
@@ -98,7 +98,7 @@ function PaymentPage() {
           {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
           {paid && <p className="mt-4 text-sm text-muted-foreground">Your digital receipt is ready below. Email and WhatsApp delivery are not connected yet.</p>}
         </div>
-        <aside aria-live="polite"><OrderReceipt key={paid ? "paid" : "unpaid"} cake={order.cake} size={SIZES[order.size_index] ?? "Bento"} quantity={order.quantity} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} {...(paid && order.paid_at && order.verified_provider_reference ? { paidAt: order.paid_at, paymentReference: order.verified_provider_reference } : {})} /></aside>
+        <aside aria-live="polite"><OrderReceipt key={paid ? "paid" : "unpaid"} items={storedOrderItems(order)} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} {...(paid && order.paid_at && order.verified_provider_reference ? { paidAt: order.paid_at, paymentReference: order.verified_provider_reference } : {})} /></aside>
       </div>}
     </div>
   </main>;

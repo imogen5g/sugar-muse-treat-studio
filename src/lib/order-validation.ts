@@ -3,8 +3,10 @@ import { CAKES, PRICES } from "./cake-catalog";
 
 export const orderInput = z.object({
   id: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/),
-  cake: z.string().refine(value => CAKES.some(cake => cake.name === value), "Choose a cake from the menu"),
-  size: z.number().int().min(0).max(5), quantity: z.number().int().min(1).max(20),
+  items: z.array(z.object({
+    cake: z.string().refine(value => CAKES.some(cake => cake.name === value), "Choose a cake from the menu"),
+    size: z.number().int().min(0).max(5), quantity: z.number().int().min(1).max(20),
+  })).min(1, "Add at least one cake").max(10),
   name: z.string().trim().min(1).max(100), email: z.string().trim().email().max(254),
   whatsapp: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/, "Enter a valid phone number"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
@@ -19,6 +21,15 @@ export function orderTotal(cakeName: string, size: number, quantity: number) {
   const price = cake && PRICES[cake.tier][size];
   if (!price || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) throw new Error("Invalid cake selection");
   return price * quantity;
+}
+export type OrderItem = { cake: string; size: number; quantity: number };
+export function orderItemsTotal(items: OrderItem[]) {
+  if (items.length < 1) throw new Error("Add at least one cake");
+  return items.reduce((sum, item) => sum + orderTotal(item.cake, item.size, item.quantity), 0);
+}
+export function storedOrderItems(order: { items?: unknown; cake: string; size_index: number; quantity: number }): OrderItem[] {
+  const parsed = z.array(z.object({ cake: z.string(), size: z.number(), quantity: z.number() })).safeParse(order.items);
+  return parsed.success && parsed.data.length ? parsed.data : [{ cake: order.cake, size: order.size_index, quantity: order.quantity }];
 }
 export function hasVerifiedPayment(order: { payment_status: string; verified_provider_reference: string | null; paid_at: string | null }) {
   return order.payment_status === "paid" && Boolean(order.verified_provider_reference && order.paid_at);

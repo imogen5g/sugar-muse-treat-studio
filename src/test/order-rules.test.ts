@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAKES, PRICES } from "@/lib/cake-catalog";
-import { hasVerifiedPayment, orderTotal } from "@/lib/order-validation";
+import { hasVerifiedPayment, orderItemsTotal, orderTotal } from "@/lib/order-validation";
 import { bakerySchema } from "@/lib/local-seo";
 
 describe("Cake ordering rules", () => {
@@ -22,5 +22,9 @@ describe("Cake ordering rules", () => {
   it("only accepts menu cakes when calculating totals", () => {
     expect(CAKES.length).toBe(17);
     expect(() => orderTotal("Unknown cake", 0, 1)).toThrow();
+  });
+  it("totals several different cakes in one order", () => {
+    expect(orderItemsTotal([{ cake: "Vanilla Butter", size: 0, quantity: 2 }, { cake: "Chocolate Mousse", size: 2, quantity: 1 }])).toBe(90000);
+    expect(() => orderItemsTotal([])).toThrow();
   });
 });

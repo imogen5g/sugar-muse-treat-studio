@@ -1,0 +1,1 @@
+ALTER TABLE public.cake_orders ADD COLUMN items jsonb NOT NULL DEFAULT '[]'::jsonb;
