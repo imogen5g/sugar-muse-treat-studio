@@ -38,6 +38,7 @@ function OrderPage() {
   const [quantity, setQuantity] = useState(1);
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [name, setName] = useState("");
+  const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">("pickup");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<{ id: string; token: string } | null>(null);
@@ -73,7 +74,7 @@ function OrderPage() {
           setAttempt(access);
           try {
             sessionStorage.setItem(`sugar-muse-order:${access.id}`, access.token);
-            const result = await submitOrder({ data: { ...access, items: cart, name, email: String(fields.get("email") ?? ""), whatsapp: String(fields.get("whatsapp") ?? ""), date: String(fields.get("date") ?? ""), message: String(fields.get("message") ?? "") } });
+            const result = await submitOrder({ data: { ...access, items: cart, name, email: String(fields.get("email") ?? "").trim(), whatsapp: String(fields.get("whatsapp") ?? ""), date: String(fields.get("date") ?? ""), message: String(fields.get("message") ?? ""), fulfillment, fulfillmentDetails: String(fields.get("fulfillmentDetails") ?? "") } });
             await navigate({ to: "/payment", search: { order: result.id } });
           } catch (error) { setError(error instanceof Error ? error.message : "Your order could not be saved. Please try again."); }
           finally { setBusy(false); }
@@ -108,10 +109,12 @@ function OrderPage() {
             <h2 className="mb-5 font-display text-2xl">03 · The details</h2>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="text-sm font-medium">Your name<input required maxLength={100} autoComplete="name" value={name} onChange={e => setName(e.target.value)} className="order-input" /></label>
-              <label className="text-sm font-medium">Email<input name="email" required type="email" maxLength={254} autoComplete="email" className="order-input" /></label>
+              <label className="text-sm font-medium">Email (optional)<input name="email" type="email" maxLength={254} autoComplete="email" className="order-input" /></label>
               <label className="text-sm font-medium">WhatsApp number<input name="whatsapp" required type="tel" maxLength={25} autoComplete="tel" placeholder="+255" className="order-input" /></label>
               <label className="text-sm font-medium">Preferred date<input name="date" required type="date" className="order-input" /></label>
             </div>
+            <fieldset className="mt-5"><legend className="text-sm font-medium">Dar es Salaam · Pickup or delivery</legend><div className="mt-2 flex gap-2"><Button type="button" variant={fulfillment === "pickup" ? "default" : "outline"} aria-pressed={fulfillment === "pickup"} onClick={() => setFulfillment("pickup")}>Pickup</Button><Button type="button" variant={fulfillment === "delivery" ? "default" : "outline"} aria-pressed={fulfillment === "delivery"} onClick={() => setFulfillment("delivery")}>Delivery</Button></div></fieldset>
+            <label className="mt-5 block text-sm font-medium">{fulfillment === "delivery" ? "Delivery address and landmark in Dar es Salaam" : "Pickup arrangement in Dar es Salaam"}<textarea name="fulfillmentDetails" required minLength={3} maxLength={1000} rows={2} className="order-input h-auto py-3" /></label>
             <label className="mt-5 block text-sm font-medium">Cake message or special requests<textarea name="message" maxLength={2000} rows={3} className="order-input h-auto py-3" /></label>
           </section>
           <div className="border-t pt-6">

@@ -14,6 +14,19 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_access_allowlist: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
       cake_orders: {
         Row: {
           access_token_hash: string
@@ -21,11 +34,15 @@ export type Database = {
           created_at: string
           customer_name: string
           email: string
+          fulfillment: string
+          fulfillment_details: string
           id: string
           items: NonNullable<Json>
           message: string
           paid_at: string | null
           payment_status: string
+          payment_verification_method: string | null
+          payment_verified_by: string | null
           preferred_date: string
           quantity: number
           size_index: number
@@ -41,11 +58,15 @@ export type Database = {
           created_at?: string
           customer_name: string
           email: string
+          fulfillment?: string
+          fulfillment_details?: string
           id: string
           items?: NonNullable<Json>
           message?: string
           paid_at?: string | null
           payment_status?: string
+          payment_verification_method?: string | null
+          payment_verified_by?: string | null
           preferred_date: string
           quantity: number
           size_index: number
@@ -60,11 +81,15 @@ export type Database = {
           created_at?: string
           customer_name?: string
           email?: string
+          fulfillment?: string
+          fulfillment_details?: string
           id?: string
           items?: NonNullable<Json>
           message?: string
           paid_at?: string | null
           payment_status?: string
+          payment_verification_method?: string | null
+          payment_verified_by?: string | null
           preferred_date?: string
           quantity?: number
           size_index?: number
@@ -75,15 +100,120 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_records: {
+        Row: {
+          customer_name: string
+          email: string
+          fulfillment: string
+          fulfillment_details: string
+          items: NonNullable<Json>
+          order_id: string
+          payment_reference: string
+          phone: string
+          preferred_date: string
+          sold_at: string
+          total_tsh: number
+          verified_by: string | null
+          webhook_sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          customer_name: string
+          email?: string
+          fulfillment: string
+          fulfillment_details: string
+          items: NonNullable<Json>
+          order_id: string
+          payment_reference: string
+          phone: string
+          preferred_date: string
+          sold_at: string
+          total_tsh: number
+          verified_by?: string | null
+          webhook_sent_at?: string | null
+        }
+        Update: {
+          customer_name?: string
+          email?: string
+          fulfillment?: string
+          fulfillment_details?: string
+          items?: NonNullable<Json>
+          order_id?: string
+          payment_reference?: string
+          phone?: string
+          preferred_date?: string
+          sold_at?: string
+          total_tsh?: number
+          verified_by?: string | null
+          webhook_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_records_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "cake_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_settings: {
+        Row: {
+          google_sheets_url: string
+          id: boolean
+          webhook_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          google_sheets_url?: string
+          id?: boolean
+          webhook_url?: string
+        }
+        Update: {
+          google_sheets_url?: string
+          id?: boolean
+          webhook_url?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      verify_cake_payment: {
+        Args: { _order_id: string; _paid: boolean; _reference: string }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -210,6 +340,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

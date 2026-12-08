@@ -7,13 +7,15 @@ export const orderInput = z.object({
     cake: z.string().refine(value => CAKES.some(cake => cake.name === value), "Choose a cake from the menu"),
     size: z.number().int().min(0).max(5), quantity: z.number().int().min(1).max(20),
   })).min(1, "Add at least one cake").max(10),
-  name: z.string().trim().min(1).max(100), email: z.string().trim().email().max(254),
+  name: z.string().trim().min(1).max(100), email: z.union([z.string().trim().email().max(254), z.literal("")]).default(""),
   whatsapp: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/, "Enter a valid phone number"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
     const parsed = new Date(`${value}T00:00:00Z`);
     return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
   }, "Choose a valid date"),
   message: z.string().trim().max(2000).default(""),
+  fulfillment: z.enum(["pickup", "delivery"]).default("pickup"),
+  fulfillmentDetails: z.string().trim().min(3, "Enter your Dar es Salaam pickup or delivery details").max(1000),
 });
 export const orderAccess = z.object({ id: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/) });
 export function orderTotal(cakeName: string, size: number, quantity: number) {

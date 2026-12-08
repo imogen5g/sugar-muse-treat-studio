@@ -15,6 +15,20 @@
       "when": 1796647160643,
       "tag": "0001_cake_order_items",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796714888925,
+      "tag": "0002_admin_payment_review_sales",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796714950863,
+      "tag": "0003_authorized_payment_admin",
+      "breakpoints": true
     }
   ]
 }

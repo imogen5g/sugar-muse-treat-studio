@@ -1,4 +1,13 @@
-# Cake video updates
+# Sugar Muse updates
+
+## Selective loops, payment review and sales
+- [ ] Set only the eight named catalogue videos to final 4.5 seconds; preserve other loops.
+- [ ] Collect optional email and Dar es Salaam pickup/delivery details with multi-cake orders.
+- [ ] Add authenticated admin payment review, atomic paid sales log and CSV export.
+- [ ] Hide unpaid receipts; add paid receipt details, WhatsApp, email and copy actions.
+- [ ] Add optional sales destination link settings.
+- [ ] Verify guest checkout, admin access restrictions, paid sales and receipt sharing.
+- [ ] Grant the owner's admin account (waiting for their email address).
 
 ## Short loops and checkout verification
 - [ ] Use only the final five seconds of each cake video.

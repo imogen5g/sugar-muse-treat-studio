@@ -30,12 +30,15 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Cake menu
-- Render all cake videos through CakeVideo using the final five-second segment, hidden controls, visible/active-only playback and reduced-motion support, so finished cakes loop consistently without unnecessary downloads.
+- Render cake videos through CakeVideo; resolve name-specific segment durations in cake-video-segment and preserve unselected clips' existing windows, with hidden controls and visible/active-only playback.
 - Share the cake catalogue between menu and order pages to prevent price drift.
-- Never treat client review state as payment confirmation; only verified provider events may issue paid receipts.
+- Never treat guest payment claims as confirmation; only verified provider events or authenticated admin approval with a reference may issue paid receipts.
 - Guest orders use server-validated totals and hashed per-order access tokens; browser Data API access stays disabled to protect customer details.
 - Customer payment references can only request verification; paid receipts require a stored verified provider reference and payment timestamp.
 - Check stored payment status periodically while the payment page is visible and unpaid; remount the receipt after verification so it prints automatically without trusting customer claims.
+- Verify admin roles server-side and approve payments through an atomic database function; a trigger snapshots each sale once to avoid duplicate sales and receipt races.
+- Admin assignment uses a service-only confirmed-email allowlist; never grant roles from client-editable metadata or from first-user signup.
+- Optional sales webhooks accept only Google Apps Script deployment URLs; keep customer data away from arbitrary outbound destinations.
 
 ## Search and analytics
 - Manage page metadata through route head options and routing through TanStack Start; HTML fallback redirects would bypass the server routing.

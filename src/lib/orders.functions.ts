@@ -13,7 +13,8 @@ export const submitCakeOrder = createServerFn({ method: "POST" })
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Dar_es_Salaam" });
     if (data.date < today) throw new Error("Please choose today or a future date");
     const total = orderItemsTotal(data.items);
-    const first = data.items[0]!;
+    const first = data.items[0];
+    if (!first) throw new Error("Add at least one cake");
     const tokenHash = await hashToken(data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("cake_orders").insert({
@@ -22,6 +23,7 @@ export const submitCakeOrder = createServerFn({ method: "POST" })
       size_index: first.size, quantity: data.items.reduce((sum, item) => sum + item.quantity, 0), total_tsh: total,
       customer_name: data.name, email: data.email, whatsapp: data.whatsapp,
       preferred_date: data.date, message: data.message,
+      fulfillment: data.fulfillment, fulfillment_details: data.fulfillmentDetails,
     });
     if (error?.code === "23505") {
       const { data: existing } = await supabaseAdmin.from("cake_orders").select("id, total_tsh").eq("id", data.id).eq("access_token_hash", tokenHash).maybeSingle();
@@ -37,7 +39,7 @@ export const getCakeOrder = createServerFn({ method: "POST" })
     const tokenHash = await hashToken(data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error } = await supabaseAdmin.from("cake_orders")
-      .select("id, items, cake, size_index, quantity, total_tsh, customer_name, preferred_date, payment_status, verified_provider_reference, paid_at")
+      .select("id, items, cake, size_index, quantity, total_tsh, customer_name, email, whatsapp, fulfillment, fulfillment_details, preferred_date, created_at, payment_status, verified_provider_reference, paid_at")
       .eq("id", data.id).eq("access_token_hash", tokenHash).maybeSingle();
     if (error || !order) throw new Error("This order is unavailable. Open it on the device where you placed it.");
     return order;

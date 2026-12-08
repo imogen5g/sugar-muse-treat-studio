@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ArrowLeft, CheckCircle2, QrCode, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderReceipt } from "@/components/order-receipt";
+import { ReceiptActions } from "@/components/receipt-actions";
 import { getCakeOrder, reportCakePayment } from "@/lib/orders.functions";
 import { hasVerifiedPayment, storedOrderItems, PAYMENT_QR_URL, SELCOM_LIPA_NUMBER } from "@/lib/order-validation";
 import { SIZES, tsh } from "@/lib/cake-catalog";
@@ -96,9 +97,10 @@ function PaymentPage() {
           </section>}
           <Button type="button" variant="outline" className="mt-6" onClick={refresh} disabled={busy}><RefreshCw className={busy ? "animate-spin" : ""} />Check payment status</Button>
           {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
-          {paid && <p className="mt-4 text-sm text-muted-foreground">Your digital receipt is ready below. Email and WhatsApp delivery are not connected yet.</p>}
+          {!paid && <p className="mt-4 font-medium">Pending Payment · A receipt will be issued after payment verification.</p>}
+          {paid && <ReceiptActions order={order} />}
         </div>
-        <aside aria-live="polite"><OrderReceipt key={paid ? "paid" : "unpaid"} items={storedOrderItems(order)} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} {...(paid && order.paid_at && order.verified_provider_reference ? { paidAt: order.paid_at, paymentReference: order.verified_provider_reference } : {})} /></aside>
+        <aside aria-live="polite">{paid && order.paid_at && order.verified_provider_reference ? <OrderReceipt key="paid" items={storedOrderItems(order)} total={order.total_tsh} customer={order.customer_name} orderId={order.id} animate={animation} onReplay={() => setAnimation(value => value + 1)} paidAt={order.paid_at} paymentReference={order.verified_provider_reference} fulfillment={`${order.fulfillment === "delivery" ? "Delivery" : "Pickup"}: ${order.fulfillment_details}`} preferredDate={order.preferred_date} /> : <section className="border-y py-8"><h2 className="font-display text-2xl">{order.fulfillment === "delivery" ? "Delivery" : "Pickup"} · Dar es Salaam</h2><p className="mt-4 whitespace-pre-wrap break-words">{order.fulfillment_details}</p><p className="mt-4 text-sm text-muted-foreground">Preferred date: {order.preferred_date}</p></section>}</aside>
       </div>}
     </div>
   </main>;

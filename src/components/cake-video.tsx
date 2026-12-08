@@ -15,14 +15,14 @@ export function CakeVideo({ src, name, poster, active = true, className = "" }: 
       else video.pause();
     };
     const position = () => {
-      const segment = cakeVideoSegment(video.duration);
+      const segment = cakeVideoSegment(video.duration, name);
       if (!segment) return;
       positioned = true;
       video.currentTime = segment.start;
       play();
     };
     const repeat = () => {
-      const segment = cakeVideoSegment(video.duration);
+      const segment = cakeVideoSegment(video.duration, name);
       if (!segment || !positioned || video.seeking) return;
       if (video.currentTime < segment.start || video.currentTime >= segment.end - 0.04) video.currentTime = segment.start;
       play();
@@ -56,7 +56,7 @@ export function CakeVideo({ src, name, poster, active = true, className = "" }: 
       video.removeEventListener("canplay", play);
       reducedMotion.removeEventListener("change", play);
     };
-  }, [src, active]);
+  }, [src, active, name]);
 
   return (
     <video
@@ -65,6 +65,7 @@ export function CakeVideo({ src, name, poster, active = true, className = "" }: 
       poster={poster}
       aria-label={`${name} cake video`}
       muted
+      autoPlay
       playsInline
       controls={false}
       disablePictureInPicture
